@@ -6,7 +6,7 @@ Refactoring tools for Svelte 5 codebases, for people and coding agents:
 - **`svelte2solid`**: a best-effort `.svelte` → Solid 2 `.tsx` + `.module.css` converter that leaves `TODO` comments where it can't.
 
 ```sh
-npm i -D @krist7599555/svelte-refactor-tool svelte-language-server typescript
+npm i -D @krist7599555/svelte-refactor-tool svelte-language-server typescript@6  # TypeScript 7 (native) has no JS API
 npx svelte-refs references src/lib/x.ts 12 5
 npx svelte2solid src/routes/+page.svelte --out solid-out
 ```

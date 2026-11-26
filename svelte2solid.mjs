@@ -851,7 +851,7 @@ export function convert(src, file, { cxImport = '#lib/css-module' } = {}) {
   const moduleScript = moduleParts.join('\n');
   const solidImports = [...used].sort();
   const out = [
-    '// Converted from ' + file + ' by scripts/svelte2solid/convert.mjs',
+    '// Converted from ' + file + ' by svelte2solid',
     solidImports.length ? 'import { ' + solidImports.join(', ') + " } from 'solid-js';" : null,
     meta.size ? 'import { ' + [...meta].sort().join(', ') + " } from '@solidjs/meta';" : null,
     jsxType ? "import type { JSX } from '@solidjs/web';" : null,

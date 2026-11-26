@@ -1,6 +1,6 @@
 {
   "name": "@krist7599555/svelte-refactor-tool",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "TypeScript-semantic references/rename/move across .ts and .svelte, and a Svelte 5 → Solid 2 converter",
   "type": "module",
   "license": "MIT",
@@ -42,7 +42,7 @@
   "peerDependencies": {
     "svelte": "^5.0.0",
     "svelte-language-server": ">=0.17.0",
-    "typescript": ">=5.0.0"
+    "typescript": ">=5.0.0 <7"
   },
   "peerDependenciesMeta": {
     "svelte-language-server": {
