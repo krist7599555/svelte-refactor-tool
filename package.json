@@ -9,8 +9,8 @@
     "url": "git+https://github.com/krist7599555/svelte-refactor-tool.git"
   },
   "bin": {
-    "svelte-refs": "./svelte-refs.mjs",
-    "svelte2solid": "./svelte2solid.mjs"
+    "svelte-refs": "svelte-refs.mjs",
+    "svelte2solid": "svelte2solid.mjs"
   },
   "exports": {
     "./svelte2solid": "./svelte2solid.mjs"
