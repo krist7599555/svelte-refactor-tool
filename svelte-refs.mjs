@@ -260,7 +260,7 @@ const declarationOffset = (sourceFile, name) => {
 /** TypeScript's rename of the symbol at `offset`, as edits per file uri (.svelte uses mapped back). */
 /** @type {(lsAndTSDocResolver: any, absPath: string, offset: number, newName: string) => Promise<Record<string, TextEdit[]>>} */
 const tsRenameChanges = async (lsAndTSDocResolver, absPath, offset, newName) => {
-  const { lang } = await rawTsContext(lsAndTSDocResolver, absPath);
+  const { lang, sourceFile } = await rawTsContext(lsAndTSDocResolver, absPath);
   const info = lang.getRenameInfo(absPath, offset, { allowRenameOfImportPath: false });
   if (!info.canRename) throw new Error(`cannot rename: ${info.localizedErrorMessage}`);
   const locs =
@@ -277,7 +277,37 @@ const tsRenameChanges = async (lsAndTSDocResolver, absPath, offset, newName) => 
       newText: (l.prefixText ?? '') + newName + (l.suffixText ?? '')
     });
   }
+  const span = spanNameEdit(sourceFile, offset, newName);
+  if (span) (changes[pathToUrl(absPath)] ??= []).push(span);
   return changes;
+};
+
+// `export const list = Effect.fn('Loan.list')(…)`: the span name is a string, so TypeScript's rename
+// leaves it. Renamed with the declaration when it is the old name, or ends in `.<old name>`.
+/** @type {(sourceFile: ts.SourceFile, offset: number, newName: string) => TextEdit | undefined} */
+const spanNameEdit = (sourceFile, offset, newName) => {
+  /** @type {(n: ts.Node) => ts.Node | undefined} */
+  const find = (n) =>
+    n.getStart(sourceFile) <= offset && offset < n.getEnd()
+      ? ts.isIdentifier(n) ? n : ts.forEachChild(n, find)
+      : undefined;
+  const id = find(sourceFile);
+  const decl = id?.parent;
+  if (!id || !decl || !ts.isVariableDeclaration(decl) || decl.name !== id) return undefined;
+  const old = /** @type {ts.Identifier} */ (id).text;
+  for (let c = decl.initializer; c && ts.isCallExpression(c); c = c.expression) {
+    const lit = c.arguments[0];
+    const callee = c.expression.getText(sourceFile);
+    if (!lit || !ts.isStringLiteralLike(lit) || !/(^|\.)fn$/.test(callee)) continue;
+    if (lit.text !== old && !lit.text.endsWith('.' + old)) return undefined;
+    const pos = (/** @type {number} */ n) => sourceFile.getLineAndCharacterOfPosition(n);
+    const start = lit.getStart(sourceFile) + 1;
+    return {
+      range: { start: pos(start), end: pos(lit.getEnd() - 1) },
+      newText: lit.text.slice(0, lit.text.length - old.length) + newName
+    };
+  }
+  return undefined;
 };
 
 /** Writes each file's edits, prints its count, returns the paths written. */

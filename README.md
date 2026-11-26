@@ -29,7 +29,8 @@ nearest `package.json` above the working directory):
   position (a declaration or a use, `Loan.listBorrows` through a namespace import too) through
   TypeScript's `findRenameLocations`, uses inside `.svelte` included; from a `.svelte` position through
   svelte-language-server (an imported name there renames only that file's copy: start an export's
-  rename at its declaration). Comments are not renamed: `rg` the old name after.
+  rename at its declaration). An `Effect.fn('Module.old')` span name on the declaration is renamed too.
+  Comments are not renamed: `rg` the old name after.
 - `rename-batch <plan.json>`: many renames in one process (setup is ~15 s, each rename then
   ~0.5 s): `{ "<file.ts>": { "<oldName>": "<newName>" } }`, each old name a top-level declaration of
   that file (no positions). Edited files are re-read after each rename; prints `## file old -> new`
